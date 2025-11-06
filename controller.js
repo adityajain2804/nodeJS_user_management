@@ -1,34 +1,52 @@
-const store = require("./store");
+const User = require("./user.model");
 
 // GET /users
-function listUsers(req, res) {
-  res.json(store.getAll());
-}
-
-// POST /users
-function createUser(req, res) {
-  const { name, email } = req.body || {};
-  if (!name || !email) {
-    return res.status(400).json({ error: "name and email are required" });
+async function listUsers(req, res) {
+  try {
+    const users = await User.find().sort({ createdAt: -1 });
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ error: "internal server error" });
   }
-  const created = store.add({ name, email });
-  res.status(201).json(created);
 }
 
-// PUT /users/:id   (full update)  — you can also accept PATCH the same way
-function updateUser(req, res) {
-  const id = Number(req.params.id);
-  const updated = store.update(id, req.body || {});
-  if (!updated) return res.status(404).json({ error: "user not found" });
-  res.json(updated);
+// POST /add
+async function createUser(req, res) {
+  try {
+    const { name, email } = req.body || {};
+    if (!name || !email) return res.status(400).json({ error: "name and email are required" });
+
+    const user = await User.create({ name, email });
+    res.status(201).json(user);
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: "email already exists" });
+    res.status(500).json({ error: "internal server error" });
+  }
 }
 
-// DELETE /users/:id
-function deleteUser(req, res) {
-  const id = Number(req.params.id);
-  const ok = store.remove(id);
-  if (!ok) return res.status(404).json({ error: "user not found" });
-  res.json({ message: "user deleted" });
+// PUT /update/:id
+async function updateUser(req, res) {
+  try {
+    const id = req.params.id;
+    const updated = await User.findByIdAndUpdate(id, req.body || {}, { new: true, runValidators: true });
+    if (!updated) return res.status(404).json({ error: "user not found" });
+    res.json(updated);
+  } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: "email already exists" });
+    res.status(500).json({ error: "internal server error" });
+  }
+}
+
+// DELETE /delete/:id
+async function deleteUser(req, res) {
+  try {
+    const id = req.params.id;
+    const deleted = await User.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ error: "user not found" });
+    res.json({ message: "user deleted" });
+  } catch (err) {
+    res.status(500).json({ error: "internal server error" });
+  }
 }
 
 module.exports = { listUsers, createUser, updateUser, deleteUser };
