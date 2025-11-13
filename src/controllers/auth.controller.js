@@ -1,5 +1,5 @@
-const User = require("./user.model");
-const { signToken } = require("./token");
+const User = require("../models/user.model");
+const { signToken } = require("../token/token");
 
 // POST /auth/register
 async function register(req, res) {
@@ -16,7 +16,7 @@ async function register(req, res) {
     const token = signToken(user);
 
     res.status(201).json({
-      user: { _id: user._id, name: user.name, email: user.email },
+      user: { _id: user._id, name: user.name, email: user.email, role: user.role },
       token,
     });
   } catch (err) {
@@ -42,7 +42,7 @@ async function login(req, res) {
     const token = signToken(user);
 
     res.json({
-      user: { _id: user._id, name: user.name, email: user.email },
+      user: { _id: user._id, name: user.name, email: user.email, role: user.role },
       token,
     });
   } catch (err) {

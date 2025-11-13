@@ -1,4 +1,4 @@
-const User = require("./user.model");
+const User = require("../models/user.model");
 
 // GET /users
 async function listUsers(req, res) {
@@ -13,10 +13,10 @@ async function listUsers(req, res) {
 // POST /add
 async function createUser(req, res) {
   try {
-    const { name, email } = req.body || {};
+    const { name, email, password, role } = req.body || {};
     if (!name || !email) return res.status(400).json({ error: "name and email are required" });
 
-    const user = await User.create({ name, email });
+    const user = await User.create({ name, email, password, role });
     res.status(201).json(user);
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ error: "email already exists" });

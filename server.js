@@ -1,10 +1,11 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
-const usersRouter = require("./route");
-const connectDB = require("./db");
-const User = require("./user.model");
-
+const path = require("path");
+const authRoutes = require("./src/routes/auth.routes");
+const userRoutes = require("./src/routes/user.routes");
+const connectDB = require("./src/database/db");
+const User = require("./src/models/user.model");
 
 dotenv.config();
 
@@ -14,12 +15,17 @@ app.use(express.json());
 
 connectDB();
 
-app.get("/", (req, res) => {
-  res.json({ message: "Welcome to user management API" });
-});
+// Serve static files from the public directory
+app.use(express.static(path.join(__dirname, "public")));
 
-// Attach all /users routes
-app.use("/", usersRouter);
+// API routes
+app.use("/", authRoutes);
+app.use("/", userRoutes);
+
+// Serve index.html for root path
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`✅ Server running on http://localhost:${PORT}`));

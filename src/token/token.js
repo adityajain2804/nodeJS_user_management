@@ -8,5 +8,4 @@ function signToken(user) {
   );
 }
 
-
 module.exports = { signToken };
