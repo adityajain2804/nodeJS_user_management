@@ -1,5 +1,5 @@
 // API Base URL
-const API_BASE = '';
+const API_BASE = '/api';
 
 // Global state
 let currentUser = null;

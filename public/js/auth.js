@@ -1,5 +1,5 @@
 // API Base URL - change this if your backend runs on a different port
-const API_BASE = '';
+const API_BASE = '/api';
 
 // Utility functions
 function showError(elementId, message) {

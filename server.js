@@ -19,8 +19,8 @@ connectDB();
 app.use(express.static(path.join(__dirname, "public")));
 
 // API routes
-app.use("/", authRoutes);
-app.use("/", userRoutes);
+app.use("/api", authRoutes);
+app.use("/api", userRoutes);
 
 // Serve index.html for root path
 app.get("/", (req, res) => {
