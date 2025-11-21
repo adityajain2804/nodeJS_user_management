@@ -53,7 +53,6 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login, forgotPassword, resetPassword };
 
 // POST /api/auth/forgot-password
 async function forgotPassword(req, res) {
@@ -148,3 +147,5 @@ async function resetPassword(req, res) {
     return res.status(500).json({ error: "Internal server error" });
   }
 }
+
+module.exports = { register, login, forgotPassword, resetPassword };

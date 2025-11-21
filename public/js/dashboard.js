@@ -1,5 +1,5 @@
-// API Base URL
-const API_BASE = '/api';
+// Use a shared global API base to avoid duplicate `const` declarations
+window.API_BASE = window.API_BASE || '/api';
 
 // Global state
 let currentUser = null;
@@ -81,7 +81,7 @@ function formatDate(dateString) {
 // API calls
 async function fetchUsers() {
     try {
-        const response = await fetch(`${API_BASE}/users`, {
+        const response = await fetch(`${window.API_BASE}/users`, {
             headers: {
                 'Authorization': `Bearer ${getToken()}`
             }
@@ -106,7 +106,7 @@ async function fetchUsers() {
 }
 
 async function createUser(userData) {
-    const response = await fetch(`${API_BASE}/add`, {
+    const response = await fetch(`${window.API_BASE}/add`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -130,7 +130,7 @@ async function createUser(userData) {
 }
 
 async function updateUser(userId, userData) {
-    const response = await fetch(`${API_BASE}/update/${userId}`, {
+    const response = await fetch(`${window.API_BASE}/update/${userId}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -154,7 +154,7 @@ async function updateUser(userId, userData) {
 }
 
 async function deleteUser(userId) {
-    const response = await fetch(`${API_BASE}/delete/${userId}`, {
+    const response = await fetch(`${window.API_BASE}/delete/${userId}`, {
         method: 'DELETE',
         headers: {
             'Authorization': `Bearer ${getToken()}`
@@ -320,7 +320,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const isAdmin = currentUser.role === 'admin';
     showAdminFeatures(isAdmin);
     
-    await loadUsers();
+    // Don't load users on initial page load - only when Dashboard Stats is clicked
+    // await loadUsers();
     
     // Logout handler
     document.getElementById('logoutBtn')?.addEventListener('click', () => {

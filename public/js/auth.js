@@ -1,5 +1,5 @@
-// API Base URL - change this if your backend runs on a different port
-const API_BASE = '/api';
+// Use a shared global API base to avoid duplicate `const` declarations
+window.API_BASE = window.API_BASE || '/api';
 
 // Utility functions
 function showError(elementId, message) {
@@ -65,7 +65,10 @@ if (document.getElementById('loginForm')) {
         setLoading('loginBtn', true);
         
         try {
-            const response = await fetch(`${API_BASE}/auth/login`, {
+            console.log('🔵 LOGIN: Calling API:', `${window.API_BASE}/auth/login`);
+            console.log('🔵 LOGIN: Request body:', { email, password: '***' });
+            
+            const response = await fetch(`${window.API_BASE}/auth/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -74,6 +77,9 @@ if (document.getElementById('loginForm')) {
             });
             
             const data = await response.json();
+            
+            console.log('🔵 LOGIN: Response status:', response.status);
+            console.log('🔵 LOGIN: Response data:', data);
             
             if (response.ok) {
                 // Store token and user info
@@ -115,7 +121,10 @@ if (document.getElementById('registerForm')) {
         setLoading('registerBtn', true);
         
         try {
-            const response = await fetch(`${API_BASE}/auth/register`, {
+            console.log('🟢 REGISTER: Calling API:', `${window.API_BASE}/auth/register`);
+            console.log('🟢 REGISTER: Request body:', { name, email, password: '***' });
+            
+            const response = await fetch(`${window.API_BASE}/auth/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -124,6 +133,9 @@ if (document.getElementById('registerForm')) {
             });
             
             const data = await response.json();
+            
+            console.log('🟢 REGISTER: Response status:', response.status);
+            console.log('🟢 REGISTER: Response data:', data);
             
             if (response.ok) {
                 showSuccess('successMsg', 'Registration successful! Redirecting to dashboard...');

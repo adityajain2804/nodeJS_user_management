@@ -18,49 +18,119 @@
     </nav>
     
     <div class="dashboard-container">
-        <div class="dashboard-header">
-            <h2>User Dashboard</h2>
-            <button class="btn btn-primary" id="addUserBtn" style="display: none;" onclick="showAddUserModal()">
-                <span>+ Add User</span>
-            </button>
+        <!-- HOME VIEW -->
+        <div id="homeView">
+            <div class="dashboard-header">
+                <h2>User Dashboard</h2>
+                <button class="btn btn-primary" id="addUserBtn" style="display: none;" onclick="showAddUserModal()">
+                    <span>+ Add User</span>
+                </button>
+            </div>
+
+            <div class="nav-cards-grid">
+                <div class="nav-card" onclick="showView('dashboard')">
+                    <div class="nav-card-icon">📊</div>
+                    <h3>Dashboard Stats</h3>
+                    <p>View user statistics and overview</p>
+                </div>
+                
+                <div class="nav-card" onclick="showView('weekly')">
+                    <div class="nav-card-icon">📈</div>
+                    <h3>Weekly Signups</h3>
+                    <p>Track weekly user registrations</p>
+                </div>
+                
+                <div class="nav-card" onclick="showView('recent')">
+                    <div class="nav-card-icon">👥</div>
+                    <h3>Recent Signups</h3>
+                    <p>See latest user registrations</p>
+                </div>
+                
+                <div class="nav-card" onclick="showView('domains')">
+                    <div class="nav-card-icon">🌐</div>
+                    <h3>Top Email Domains</h3>
+                    <p>Popular email domains used</p>
+                </div>
+            </div>
         </div>
-        
-        <div class="stats-container" id="statsContainer">
-            <div class="stat-card">
-                <div class="stat-value" id="totalUsers">0</div>
-                <div class="stat-label">Total Users</div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboardView" class="detail-view" style="display: none;">
+            <div class="view-header">
+                <button class="btn-back" onclick="showView('home')">← Back to Home</button>
+                <h2>Dashboard Stats</h2>
             </div>
-            <div class="stat-card">
-                <div class="stat-value" id="adminUsers">0</div>
-                <div class="stat-label">Admins</div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="adminUsers">0</div>
+                    <div class="stat-label">Admins</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="regularUsers">0</div>
+                    <div class="stat-label">Regular Users</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-value" id="regularUsers">0</div>
-                <div class="stat-label">Regular Users</div>
+
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table class="user-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th class="hide-mobile">Created</th>
+                                <th id="actionsHeader" style="display: none;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <tr>
+                                <td colspan="5" class="loading-cell">
+                                    <div class="spinner-large"></div>
+                                    <p>Loading users...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        
-        <div class="table-container">
-            <div class="table-responsive">
-                <table class="user-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th class="hide-mobile">Created</th>
-                            <th id="actionsHeader" style="display: none;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="userTableBody">
-                        <tr>
-                            <td colspan="5" class="loading-cell">
-                                <div class="spinner-large"></div>
-                                <p>Loading users...</p>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+
+        <!-- WEEKLY SIGNUPS VIEW -->
+        <div id="weeklyView" class="detail-view" style="display: none;">
+            <div class="view-header">
+                <button class="btn-back" onclick="showView('home')">← Back to Home</button>
+                <h2>Weekly Signups</h2>
+            </div>
+            <div class="panel panel-chart">
+                <canvas id="monthlyChart" width="400" height="180"></canvas>
+            </div>
+        </div>
+
+        <!-- RECENT SIGNUPS VIEW -->
+        <div id="recentView" class="detail-view" style="display: none;">
+            <div class="view-header">
+                <button class="btn-back" onclick="showView('home')">← Back to Home</button>
+                <h2>Recent Signups</h2>
+            </div>
+            <div class="panel">
+                <ul id="recentList" class="list"></ul>
+            </div>
+        </div>
+
+        <!-- TOP DOMAINS VIEW -->
+        <div id="domainsView" class="detail-view" style="display: none;">
+            <div class="view-header">
+                <button class="btn-back" onclick="showView('home')">← Back to Home</button>
+                <h2>Top Email Domains</h2>
+            </div>
+            <div class="panel">
+                <ul id="domainsList" class="list"></ul>
             </div>
         </div>
     </div>
@@ -130,5 +200,7 @@
     </div>
     
     <script src="/js/dashboard.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/stats.js"></script>
 </body>
 </html>

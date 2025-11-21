@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const path = require("path");
 const authRoutes = require("./src/routes/auth.routes");
 const userRoutes = require("./src/routes/user.routes");
+const statsRoutes = require("./src/routes/stats.routes");
 const connectDB = require("./src/database/db");
 const User = require("./src/models/user.model");
 
@@ -21,6 +22,7 @@ app.use(express.static(path.join(__dirname, "public")));
 // API routes
 app.use("/api", authRoutes);
 app.use("/api", userRoutes);
+app.use("/api", statsRoutes);
 
 // Serve index.html for root path
 app.get("/", (req, res) => {
