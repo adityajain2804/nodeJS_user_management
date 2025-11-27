@@ -861,3 +861,76 @@ body {
     font-size: 12px;
     overflow: auto;
 }
+
+/* Additional responsive styles for new features */
+@media (max-width: 768px) {
+    .nav-right {
+        gap: 0.5rem;
+    }
+    
+    #updateProfileBtn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+    
+    .dashboard-header > div {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .dashboard-header button {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .action-btns {
+        flex-direction: row;
+        gap: 0.25rem;
+    }
+    
+    .btn-icon {
+        font-size: 0.75rem;
+        padding: 0.375rem 0.5rem;
+    }
+}
+
+/* Profile update button styling */
+#updateProfileBtn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#updateProfileBtn:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #6a408f 100%);
+    transform: translateY(-1px);
+}
+
+/* Admin dashboard button */
+#adminDashboardBtn {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#adminDashboardBtn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Textarea styles */
+textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    transition: all 0.2s;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}

@@ -5,6 +5,7 @@ let weeklyChartInstance = null;
 let weeklyLoaded = false;
 let recentLoaded = false;
 let domainsLoaded = false;
+let myRequestsLoaded = false;
 
 // Navigation between views
 function showView(viewName) {
@@ -14,12 +15,14 @@ function showView(viewName) {
   const weeklyView = document.getElementById('weeklyView');
   const recentView = document.getElementById('recentView');
   const domainsView = document.getElementById('domainsView');
+  const myRequestsView = document.getElementById('myRequestsView');
 
   if (homeView) homeView.style.display = 'none';
   if (dashboardView) dashboardView.style.display = 'none';
   if (weeklyView) weeklyView.style.display = 'none';
   if (recentView) recentView.style.display = 'none';
   if (domainsView) domainsView.style.display = 'none';
+  if (myRequestsView) myRequestsView.style.display = 'none';
 
   // Show selected view and load data if needed
   if (viewName === 'home') {
@@ -40,6 +43,9 @@ function showView(viewName) {
   } else if (viewName === 'domains') {
     if (domainsView) domainsView.style.display = 'block';
     if (!domainsLoaded) loadTopDomains(6);
+  } else if (viewName === 'myRequests') {
+    if (myRequestsView) myRequestsView.style.display = 'block';
+    if (!myRequestsLoaded) loadMyRequests();
   }
 
   // Scroll to top
@@ -182,6 +188,96 @@ function escapeHtml(str) {
   if (!str) return '';
   return str.replace(/[&<>"'`]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;","`":"&#96;"})[s]);
 }
+
+// Load user's own change requests
+async function loadMyRequests() {
+  const tbody = document.getElementById('myRequestsTableBody');
+  const noRequestsState = document.getElementById('noRequestsState');
+  const tableContainer = tbody?.closest('.table-container');
+  
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/index.html';
+      return;
+    }
+
+    const res = await fetch(`${window.API_BASE}/user/my-requests`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (res.status === 401) {
+      window.location.href = '/index.html';
+      return;
+    }
+
+    if (!res.ok) throw new Error('Failed to load requests');
+
+    const requests = await res.json();
+    
+    if (requests.length === 0) {
+      if (tableContainer) tableContainer.style.display = 'none';
+      if (noRequestsState) noRequestsState.style.display = 'block';
+      myRequestsLoaded = true;
+      return;
+    }
+
+    if (tableContainer) tableContainer.style.display = 'block';
+    if (noRequestsState) noRequestsState.style.display = 'none';
+
+    tbody.innerHTML = requests.map(req => {
+      const changes = req.requestedChanges || {};
+      const changesHtml = Object.entries(changes)
+        .map(([key, value]) => `<strong>${key}:</strong> ${escapeHtml(String(value))}`)
+        .join('<br>');
+      
+      const statusColor = req.status === 'approved' ? 'admin' : req.status === 'rejected' ? '' : 'user';
+      const statusStyle = req.status === 'rejected' ? 'background: #fee2e2; color: #991b1b;' : '';
+      
+      const formattedDate = new Date(req.createdAt).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const adminComment = req.adminComment || 
+        (req.status === 'approved' ? 'Your changes have been applied' : 
+         req.status === 'pending' ? 'Waiting for admin review' : '-');
+
+      return `
+        <tr>
+          <td>${changesHtml || 'No changes'}</td>
+          <td>
+            <span class="role-badge ${statusColor}" style="${statusStyle}">
+              ${req.status === 'approved' ? '✓ ' : req.status === 'rejected' ? '✗ ' : '⏳ '}
+              ${req.status.toUpperCase()}
+            </span>
+          </td>
+          <td class="hide-mobile">${formattedDate}</td>
+          <td class="hide-mobile" style="max-width: 300px; word-wrap: break-word;">
+            ${escapeHtml(adminComment)}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    myRequestsLoaded = true;
+  } catch (err) {
+    console.error('LOAD_MY_REQUESTS_ERROR:', err.message);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align: center; padding: 2rem; color: var(--danger-color);">
+          Error loading requests. Please try again.
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// Make loadMyRequests globally accessible
+window.loadMyRequests = loadMyRequests;
 
 // run on load
 window.addEventListener('DOMContentLoaded', () => {

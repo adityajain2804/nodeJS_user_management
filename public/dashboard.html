@@ -11,6 +11,9 @@
         <div class="nav-container">
             <h1 class="nav-logo">User Management</h1>
             <div class="nav-right">
+                <button class="btn btn-primary btn-sm" id="updateProfileBtn" onclick="showProfileModal()">
+                    📝 Update Profile
+                </button>
                 <span class="user-info" id="userInfo"></span>
                 <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
             </div>
@@ -22,9 +25,14 @@
         <div id="homeView">
             <div class="dashboard-header">
                 <h2>User Dashboard</h2>
-                <button class="btn btn-primary" id="addUserBtn" style="display: none;" onclick="showAddUserModal()">
-                    <span>+ Add User</span>
-                </button>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <button class="btn btn-secondary" id="adminDashboardBtn" style="display: none;" onclick="window.location.href='/admin-dashboard.html'">
+                        <span>⚙️ Manage Requests</span>
+                    </button>
+                    <button class="btn btn-primary" id="addUserBtn" style="display: none;" onclick="showAddUserModal()">
+                        <span>+ Add User</span>
+                    </button>
+                </div>
             </div>
 
             <div class="nav-cards-grid">
@@ -50,6 +58,12 @@
                     <div class="nav-card-icon">🌐</div>
                     <h3>Top Email Domains</h3>
                     <p>Popular email domains used</p>
+                </div>
+                
+                <div class="nav-card" onclick="showView('myRequests')">
+                    <div class="nav-card-icon">📋</div>
+                    <h3>My Requests</h3>
+                    <p>View your profile change requests</p>
                 </div>
             </div>
         </div>
@@ -133,6 +147,41 @@
                 <ul id="domainsList" class="list"></ul>
             </div>
         </div>
+
+        <!-- MY REQUESTS VIEW -->
+        <div id="myRequestsView" class="detail-view" style="display: none;">
+            <div class="view-header">
+                <button class="btn-back" onclick="showView('home')">← Back to Home</button>
+                <h2>My Profile Change Requests</h2>
+            </div>
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table class="user-table">
+                        <thead>
+                            <tr>
+                                <th>Requested Changes</th>
+                                <th>Status</th>
+                                <th class="hide-mobile">Submitted</th>
+                                <th class="hide-mobile">Admin Comment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="myRequestsTableBody">
+                            <tr>
+                                <td colspan="4" class="loading-cell">
+                                    <div class="spinner-large"></div>
+                                    <p>Loading your requests...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="noRequestsState" style="display: none; text-align: center; padding: 3rem 1rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+                <h3 style="color: white;">No Requests Yet</h3>
+                <p style="color: rgba(255,255,255,0.8);">You haven't submitted any profile change requests.</p>
+            </div>
+        </div>
     </div>
     
     <!-- Add/Edit User Modal -->
@@ -198,7 +247,39 @@
             </div>
         </div>
     </div>
-    
+
+    <!-- Profile Update Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request Profile Update</h3>
+                <button class="close-btn" id="closeProfileModal">&times;</button>
+            </div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="profileName">Name</label>
+                    <input type="text" id="profileName" required placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="profileEmail">Email</label>
+                    <input type="email" id="profileEmail" required placeholder="Enter your email">
+                </div>
+                
+                <div id="profileErrorMsg" class="error-msg" style="display: none;"></div>
+                <div id="profileSuccessMsg" class="success-msg" style="display: none;"></div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelProfileBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitProfileBtn">
+                        <span class="btn-text">Submit Request</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="/js/dashboard.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/js/stats.js"></script>

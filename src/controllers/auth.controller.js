@@ -35,13 +35,24 @@ async function login(req, res) {
       return res.status(400).json({ error: "email and password required" });
     }
 
+    console.log(`[LOGIN] Attempt for email: ${email}`);
     const user = await User.findOne({ email }).select("+password");
-    if (!user) return res.status(401).json({ error: "invalid credentials" });
+    if (!user) {
+      console.log(`[LOGIN] User not found: ${email}`);
+      return res.status(401).json({ error: "invalid credentials" });
+    }
 
+    console.log(`[LOGIN] User found, checking password...`);
     const ok = await user.matchPassword(password);
-    if (!ok) return res.status(401).json({ error: "invalid credentials" });
+    console.log(`[LOGIN] Password match result: ${ok}`);
+    
+    if (!ok) {
+      console.log(`[LOGIN] Password mismatch for: ${email}`);
+      return res.status(401).json({ error: "invalid credentials" });
+    }
 
     const token = signToken(user);
+    console.log(`[LOGIN] Login successful for: ${email}`);
 
     res.json({
       user: { _id: user._id, name: user.name, email: user.email, role: user.role },
@@ -112,7 +123,7 @@ async function resetPassword(req, res) {
       return res.status(400).json({ error: "Password must be at least 6 characters" });
     }
 
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select("+password +resetCode +resetCodeExpiry");
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -139,11 +150,15 @@ async function resetPassword(req, res) {
     user.password = newPassword;
     user.resetCode = null;
     user.resetCodeExpiry = null;
+    
+    console.log(`[RESET] Saving new password for user: ${email}`);
     await user.save();
+    console.log(`[RESET] Password saved successfully for: ${email}`);
 
     res.json({ message: "Password reset successful. You can now login with your new password" });
   } catch (err) {
     console.error("RESET_PASSWORD_ERROR:", err.message);
+    console.error("RESET_PASSWORD_STACK:", err.stack);
     return res.status(500).json({ error: "Internal server error" });
   }
 }

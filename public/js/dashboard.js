@@ -183,6 +183,30 @@ function updateUserInfo() {
     }
 }
 
+// Fetch latest user info from server
+async function refreshUserInfo() {
+    try {
+        const response = await fetch(`${window.API_BASE}/me`, {
+            headers: {
+                'Authorization': `Bearer ${getToken()}`
+            }
+        });
+        
+        if (response.ok) {
+            const userData = await response.json();
+            // Update current user object
+            currentUser.name = userData.name;
+            currentUser.email = userData.email;
+            // Update localStorage
+            localStorage.setItem('user', JSON.stringify(currentUser));
+            // Update display
+            updateUserInfo();
+        }
+    } catch (error) {
+        console.error('Error refreshing user info:', error);
+    }
+}
+
 function updateStats() {
     const totalEl = document.getElementById('totalUsers');
     const adminEl = document.getElementById('adminUsers');
@@ -245,13 +269,16 @@ function escapeHtml(text) {
 function showAdminFeatures(isAdmin) {
     const addBtn = document.getElementById('addUserBtn');
     const actionsHeader = document.getElementById('actionsHeader');
+    const adminDashboardBtn = document.getElementById('adminDashboardBtn');
     
     if (isAdmin) {
         if (addBtn) addBtn.style.display = 'block';
         if (actionsHeader) actionsHeader.style.display = 'table-cell';
+        if (adminDashboardBtn) adminDashboardBtn.style.display = 'block';
     } else {
         if (addBtn) addBtn.style.display = 'none';
         if (actionsHeader) actionsHeader.style.display = 'none';
+        if (adminDashboardBtn) adminDashboardBtn.style.display = 'none';
     }
 }
 
@@ -317,6 +344,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     updateUserInfo();
     
+    // Refresh user info from server to get latest changes
+    await refreshUserInfo();
+    
     const isAdmin = currentUser.role === 'admin';
     showAdminFeatures(isAdmin);
     
@@ -345,6 +375,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     document.getElementById('cancelDeleteBtn')?.addEventListener('click', () => {
         closeModal('deleteModal');
+    });
+
+    // Profile modal handlers
+    document.getElementById('closeProfileModal')?.addEventListener('click', () => {
+        closeModal('profileModal');
+    });
+    
+    document.getElementById('cancelProfileBtn')?.addEventListener('click', () => {
+        closeModal('profileModal');
     });
     
     // Close modals when clicking outside
@@ -391,6 +430,63 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
     
+    // Profile form submit
+    document.getElementById('profileForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideError('profileErrorMsg');
+        document.getElementById('profileSuccessMsg').style.display = 'none';
+        
+        const name = document.getElementById('profileName').value.trim();
+        const email = document.getElementById('profileEmail').value.trim();
+        
+        if (!name || !email) {
+            showError('profileErrorMsg', 'Please fill in all fields');
+            return;
+        }
+        
+        setLoading('submitProfileBtn', true);
+        
+        try {
+            const res = await fetch('/api/user/request-change', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${getToken()}`,
+                },
+                body: JSON.stringify({ name, email }),
+            });
+
+            if (res.status === 401) {
+                redirectToLogin();
+                return;
+            }
+
+            const data = await res.json();
+            
+            if (data.success) {
+                const successMsg = document.getElementById('profileSuccessMsg');
+                successMsg.textContent = '✓ Request sent for admin approval! You will be notified once processed.';
+                successMsg.style.display = 'block';
+                
+                // Clear form
+                document.getElementById('profileForm').reset();
+                
+                // Close modal after 2 seconds
+                setTimeout(() => {
+                    closeModal('profileModal');
+                    successMsg.style.display = 'none';
+                }, 2500);
+            } else {
+                showError('profileErrorMsg', data.error || 'Failed to submit request');
+            }
+        } catch (error) {
+            console.error('Error submitting profile update:', error);
+            showError('profileErrorMsg', 'An error occurred. Please try again.');
+        } finally {
+            setLoading('submitProfileBtn', false);
+        }
+    });
+    
     // Delete confirmation
     document.getElementById('confirmDeleteBtn')?.addEventListener('click', async () => {
         if (!userToDelete) return;
@@ -410,7 +506,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 
+// Function to show profile modal
+function showProfileModal() {
+    if (!currentUser) return;
+    
+    // Pre-fill with current user data
+    document.getElementById('profileName').value = currentUser.name || '';
+    document.getElementById('profileEmail').value = currentUser.email || '';
+    
+    hideError('profileErrorMsg');
+    document.getElementById('profileSuccessMsg').style.display = 'none';
+    
+    openModal('profileModal');
+}
+
 // Make functions globally accessible for onclick handlers
 window.openEditModal = openEditModal;
 window.openDeleteModal = openDeleteModal;
 window.showAddUserModal = showAddUserModal;
+window.showProfileModal = showProfileModal;

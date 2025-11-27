@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Change Requests</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">Admin Dashboard</h1>
+            <div class="nav-right">
+                <span class="user-info" id="userInfo"></span>
+                <button class="btn btn-secondary btn-sm" onclick="window.location.href='/dashboard.html'">← Back to Dashboard</button>
+                <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h2>User Change Requests</h2>
+            <button class="btn btn-primary" onclick="loadRequests()">
+                <span>🔄 Refresh</span>
+            </button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th class="hide-mobile">Requested Changes</th>
+                            <th>Status</th>
+                            <th class="hide-mobile">Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTableBody">
+                        <tr>
+                            <td colspan="6" class="loading-cell">
+                                <div class="spinner-large"></div>
+                                <p>Loading change requests...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="emptyState" style="display: none; text-align: center; padding: 3rem 1rem; color: white;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <h3>No Pending Requests</h3>
+            <p>All change requests have been processed.</p>
+        </div>
+    </div>
+
+    <!-- Rejection Comment Modal -->
+    <div id="rejectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reject Change Request</h3>
+                <button class="close-btn" id="closeRejectModal">&times;</button>
+            </div>
+            <form id="rejectForm">
+                <div class="form-group">
+                    <label for="rejectComment">Reason for Rejection</label>
+                    <textarea id="rejectComment" rows="4" required placeholder="Please provide a reason for rejecting this request..." style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: inherit; font-size: 1rem; resize: vertical;"></textarea>
+                </div>
+                
+                <div id="rejectErrorMsg" class="error-msg" style="display: none;"></div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelRejectBtn">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="confirmRejectBtn">
+                        <span class="btn-text">Reject Request</span>
+                        <span class="spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
